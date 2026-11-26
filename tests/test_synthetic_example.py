@@ -170,3 +170,13 @@ def test_kpi_by_dcu(run):
     assert day.loc[("DCU-A", pd.Timestamp("2026-01-06")), "read_pct"] == pytest.approx(500 / 6)
     # A02: 6 missing slots of MTR-0002 (DCU-B) on 05/01
     assert day.loc[("DCU-B", pd.Timestamp("2026-01-05")), "read_pct"] == pytest.approx((6 * 96 - 6) / 96 / 6 * 100)
+
+
+def test_committed_example_is_reproducible(tmp_path):
+    """The dataset in examples/synthetic is exactly what the generator produces."""
+    generate(tmp_path)
+    ex = ROOT / "examples" / "synthetic"
+    for name in ("interval_profile.csv", "register_profile.csv", "instrumentation_profile.csv",
+                 "meter_groups.csv", "anomalies.json"):
+        assert (tmp_path / name).read_bytes().replace(b"\r\n", b"\n") == (ex / name).read_bytes().replace(b"\r\n", b"\n"), name
+        assert b"\r\n" not in (tmp_path / name).read_bytes() or name == "meter_groups.csv"
