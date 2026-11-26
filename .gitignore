@@ -43,3 +43,6 @@ desktop.ini
 .DS_Store
 .vscode/
 .idea/
+
+# Generated outputs of the synthetic example
+examples/synthetic/output/

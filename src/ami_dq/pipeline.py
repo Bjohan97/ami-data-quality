@@ -58,6 +58,30 @@ def kpi_variable(settings: Settings, profile: Profile) -> str:
             Profile.INSTRUMENTATION: settings.kpi.instrumentation_profile_variable}[profile]
 
 
+_REGISTER_RULES = ("REGISTER_RESET", "REGISTER_DECREASE", "REGISTER_SPIKE", "REGISTER_ROLLBACK",
+                   "REGISTER_ROLLOVER", "REGISTER_JUMP")
+
+
+def _register_issues(frame: pd.DataFrame) -> pd.DataFrame | None:
+    """Issue rows for the register-segmentation decisions (they live in v_reasons)."""
+    from .rules.variable import ISSUE_COLUMNS
+
+    rows = []
+    for col in [c for c in frame.columns if c.endswith("_reasons") and c != "row_reasons"]:
+        var = col[: -len("_reasons")]
+        reasons = frame[col].fillna("")
+        for rule in _REGISTER_RULES:
+            hit = reasons.str.contains(rule, regex=False)
+            if hit.any():
+                h = frame[hit]
+                rows.append(pd.DataFrame({
+                    "src_file": h["src_file"], "src_row": h["src_row"], "meter_id": h["meter_id"], "variable": var,
+                    "rule_id": rule, "scope": "SERIES", "observed": h[f"{var}_raw"].astype("string"),
+                    "bounds": "neighbouring readings of the same register", "limits_source": h.get("limits_source"),
+                    "result_q": h[f"{var}_q"]}))
+    return pd.concat(rows, ignore_index=True)[ISSUE_COLUMNS] if rows else None
+
+
 def load_profile(paths, schema: ProfileSchema, settings: Settings, window: Window | None = None,
                  series_prefix: str = "") -> pd.DataFrame:
     """Read one or more files of a profile and place them on the time grid."""
@@ -83,8 +107,8 @@ def process_profile(df: pd.DataFrame, schema: ProfileSchema, settings: Settings,
         f = derive_register_total(f)
     reg = process_registers(f, schema, tz, settings.registers, to_register_limits(limits, settings), lp1_daily)
     f, issues = apply_variable_rules(reg.frame, schema, settings, limits)
-    if pre_issues is not None and len(pre_issues):
-        issues = pd.concat([pre_issues, issues], ignore_index=True)
+    parts = [x for x in (pre_issues, _register_issues(f), issues) if x is not None and len(x)]
+    issues = pd.concat(parts, ignore_index=True) if parts else issues
     var = kpi_variable(settings, schema.profile)
     md = meter_days(f, var, tz, schema.step_minutes)
     days = classify_days(md, f, settings.coverage, manifest)

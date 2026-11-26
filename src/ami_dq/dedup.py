@@ -264,6 +264,15 @@ def resolve_supply(
         records.append(rec)
 
     table = pd.DataFrame.from_records(records, columns=SUPPLY_TABLE_COLUMNS)
+    # report the selected / suggested id as written in the exports (most frequent raw form of the
+    # chosen comparison form; ties -> first in sorted order), never the comparison form itself
+    obs["raw"] = obs["supply_id_raw"].astype(str).str.strip()
+    raw_counts = obs.groupby(["meter_id", "canon", "raw"]).size().rename("n").reset_index()
+    raw_counts = raw_counts.sort_values(["meter_id", "canon", "n", "raw"], ascending=[True, True, False, True])
+    raw_form = raw_counts.drop_duplicates(["meter_id", "canon"]).set_index(["meter_id", "canon"])["raw"].to_dict()
+    for col in ("supply_id_selected", "suggested_supply_id"):
+        table[col] = [raw_form.get((m, c), c) if c is not None and c == c else None
+                      for m, c in zip(table["meter_id"], table[col])]
     selected = table.set_index("meter_id")["supply_id_selected"]
     new_frames = {}
     for name, df in frames.items():

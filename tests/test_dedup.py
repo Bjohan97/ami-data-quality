@@ -156,7 +156,16 @@ def test_META_04_leading_zeros_are_the_same_supply():
     ], REGISTER_S)
     table, _ = resolve_supply({"register_profile": df})
     assert table.iloc[0].flag == codes.SUPPLY_UNIQUE
-    assert table.iloc[0].supply_id_selected == "S-12345"
+    # reported as written in the export (tie between the two raw forms -> first in sorted order)
+    assert table.iloc[0].supply_id_selected == "S-0012345"
+
+
+def test_selected_supply_keeps_the_most_frequent_raw_form():
+    df = frame([dict(meter_id="MTR-0001", ts=f"{d:02d}/01/2026", kwh_total=str(d), supply_id_raw=raw)
+                for d, raw in ((1, "S-0007"), (2, "S-0007"), (3, "S-7"))], REGISTER_S)
+    table, frames = resolve_supply({"register_profile": df})
+    assert table.iloc[0].supply_id_selected == "S-0007"
+    assert frames["register_profile"]["supply_id_selected"].unique().tolist() == ["S-0007"]
 
 
 def test_META_05_status_only_difference():
@@ -277,3 +286,27 @@ def test_series_prefix_filter(prefix, expected):
     assert out["row_status"].tolist() == expected
     if prefix:
         assert out.loc[1, "row_reasons"] == codes.SERIES_FILTERED
+
+
+def test_DUP_23_vectorised_detection_matches_a_naive_loop():
+    """Correctness half of DUP-23 (timing is measured by tools/benchmark_synthetic.py)."""
+    import numpy as np
+
+    rng = np.random.default_rng(0)
+    n = 10_000
+    meters = [f"MTR-{i:04d}" for i in range(50)]
+    recs = [dict(meter_id=meters[i % 50], ts=f"{1 + (i // 50) // 96:02d}/01/2026 "
+                 f"{((i // 50) % 96) // 4:02d}:{((i // 50) % 4) * 15:02d}", kwh_import=f"{rng.uniform(0, 1):.3f}")
+            for i in range(n)]
+    dup_idx = rng.choice(n, size=10, replace=False)                      # 0.1 % exact duplicates
+    recs += [dict(recs[i]) for i in dup_idx]
+    res = deduplicate(frame(recs, INTERVAL), INTERVAL)
+    flagged = set(res.frame.index[res.frame.row_reasons == codes.DUP_EXACT])
+    seen, naive = {}, set()                                               # first occurrence wins
+    for i, r in enumerate(recs):
+        key = (r["meter_id"], r["ts"], r["kwh_import"])
+        if key in seen:
+            naive.add(i)
+        else:
+            seen[key] = i
+    assert flagged == naive and len(flagged) == 10
