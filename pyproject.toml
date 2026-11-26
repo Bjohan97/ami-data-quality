@@ -25,6 +25,7 @@ ami_dq = ["py.typed"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["src", "tests"]
 addopts = "-ra"
 
 [tool.coverage.run]
