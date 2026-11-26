@@ -27,6 +27,26 @@ OFF_GRID = "OFF_GRID"
 OUT_OF_WINDOW = "OUT_OF_WINDOW"
 SUBHOURLY_IN_HOURLY_PROFILE = "SUBHOURLY_IN_HOURLY_PROFILE"
 METER_ID_MISSING = "METER_ID_MISSING"
+SERIES_FILTERED = "SERIES_FILTERED"
+
+# --- duplicates ----------------------------------------------------------------
+DUP_EXACT = "DUP_EXACT"                        # rejected copy of an identical row
+DUP_METADATA = "DUP_METADATA"                  # rejected row: same measurements, other metadata
+DUP_METADATA_CONFLICT = "DUP_METADATA_CONFLICT"  # kept row whose group differed only in metadata
+DUP_VALUE_CONFLICT = "DUP_VALUE_CONFLICT"      # rows whose measurements differ (resolved in stage 4)
+
+DUP_TYPE_EXACT = "EXACT"
+DUP_TYPE_METADATA = "METADATA"
+DUP_TYPE_VALUE = "VALUE"
+
+# --- supply-identifier resolution ----------------------------------------------
+SUPPLY_UNIQUE = "SUPPLY_UNIQUE"
+SUPPLY_RESOLVED = "SUPPLY_RESOLVED"
+SUPPLY_AMBIGUOUS = "SUPPLY_AMBIGUOUS"
+METHOD_UNIQUE = "UNIQUE"
+METHOD_MASTER_DATA = "MASTER_DATA"
+METHOD_CROSS_PROFILE = "CROSS_PROFILE"
+METHOD_NONE = "NONE"
 
 
 def add_reason(existing: str, reason: str) -> str:
