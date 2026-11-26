@@ -8,7 +8,7 @@ The tool turns raw head-end exports into data whose quality is known **per varia
 reading**, with every rejected row and every decision traceable. It then computes the read KPI per
 meter, data concentrator (DCU) or substation.
 
-> Status: first complete version (local). 276 automated tests on synthetic data, line and branch
+> Status: first complete version (0.0.1). 276 automated tests on synthetic data, line and branch
 > coverage 95–100 % per module. See [Limitations](#limitations) before using it on your own data.
 
 **Contents:** [Why](#why) · [What it does](#what-it-does) · [Quick start](#quick-start) ·
