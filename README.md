@@ -260,6 +260,11 @@ customer names or internal information from that work. Every dataset in the repo
 
 Spanish technical notes: [docs/README_es.md](docs/README_es.md).
 
+## Author
+
+Brayam Martinez — mechanical and electrical engineering graduate (Peru), working on energy
+efficiency, electrical systems and smart-metering data.
+
 ## License
 
-To be defined.
+[MIT](LICENSE) © 2026 Brayam Martinez

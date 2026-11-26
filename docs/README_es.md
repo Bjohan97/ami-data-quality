@@ -174,3 +174,7 @@ agregación por DCU o subestación solo se ha probado con datos sintéticos.
 | Registro acumulado | contador de energía que solo crece (salvo reinicio o desbordamiento) |
 | Ranura (*slot*) | posición de un intervalo en la rejilla del día (0…95 para 15 min) |
 | MAD | desviación absoluta mediana, una medida de dispersión robusta frente a valores atípicos |
+
+---
+
+**Autor:** Brayam Martinez · **Licencia:** [MIT](../LICENSE)

@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=69"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,6 +7,9 @@ name = "ami-data-quality"
 version = "0.0.1"
 description = "Validation, duplicate resolution and read-performance KPIs for AMI smart-meter load profiles."
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Brayam Martinez" }]
 requires-python = ">=3.11"
 dependencies = [
     "pandas>=3.0",
