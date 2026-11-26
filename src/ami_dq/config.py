@@ -49,6 +49,30 @@ class RelaySettings:
 
 
 @dataclass(frozen=True)
+class CoverageSettings:
+    border_share_last_min: float = 0.95
+    border_density_min: float = 0.95
+    border_prev_day_cov_min: float = 0.90
+    border_suspected_cov_max: float = 0.90
+    fleet_low_coverage_max: float = 0.50
+
+
+@dataclass(frozen=True)
+class KpiSettings:
+    interval_profile_variable: str = "kwh_import"
+    register_profile_variable: str = "kwh_total"
+    instrumentation_profile_variable: str = "current_l1"
+    legacy_series_prefix: str = ""
+
+
+@dataclass(frozen=True)
+class ReconciliationSettings:
+    rel_tol: float = 0.02
+    abs_tol_kwh: float = 0.05
+    separation_factor: float = 2.0
+
+
+@dataclass(frozen=True)
 class Settings:
     timezone: str = "America/Lima"
     nominal_voltage_v: float = 220.0
@@ -59,6 +83,12 @@ class Settings:
     quality: QualitySettings = field(default_factory=QualitySettings)
     relay: RelaySettings = field(default_factory=RelaySettings)
     registers: RegisterConfig = field(default_factory=RegisterConfig)
+    coverage: CoverageSettings = field(default_factory=CoverageSettings)
+    kpi: KpiSettings = field(default_factory=KpiSettings)
+    reconciliation: ReconciliationSettings = field(default_factory=ReconciliationSettings)
+
+
+_SECTIONS = ("defaults", "quality", "relay", "registers", "coverage", "kpi", "reconciliation")
 
 
 def _build(cls, raw: dict, section: str):
@@ -101,18 +131,26 @@ def validate(s: Settings) -> Settings:
     for name in ("tolerance_kwh", "reset_floor_kwh", "max_neighbor_gap_days", "rel_tol", "abs_tol_kwh",
                  "separation_factor"):
         _positive(f"registers.{name}", getattr(r, name))
+    c = s.coverage
+    for name in ("border_share_last_min", "border_density_min", "border_prev_day_cov_min",
+                 "border_suspected_cov_max", "fleet_low_coverage_max"):
+        v = getattr(c, name)
+        if not isinstance(v, (int, float)) or not 0 < v <= 1:
+            raise ConfigError("CONFIG_INVALID", f"coverage.{name} must be in (0, 1], got {v!r}")
+    for name in ("rel_tol", "abs_tol_kwh", "separation_factor"):
+        _positive(f"reconciliation.{name}", getattr(s.reconciliation, name))
     return s
 
 
 def load_installation(path: str | Path) -> Settings:
     with open(path, "rb") as fh:
         raw = tomllib.load(fh)
-    known = {"installation", "defaults", "quality", "relay", "registers", "coverage", "reconciliation", "kpi"}
+    known = {"installation", *_SECTIONS}
     unknown = sorted(set(raw) - known)
     if unknown:
         raise ConfigError("CONFIG_INVALID", f"unknown sections: {unknown}")
     inst = dict(raw.get("installation", {}))
-    top = {f.name for f in fields(Settings)} - {"defaults", "quality", "relay", "registers"}
+    top = {f.name for f in fields(Settings)} - set(_SECTIONS)
     bad = sorted(set(inst) - top)
     if bad:
         raise ConfigError("CONFIG_INVALID", f"[installation] unknown keys: {bad}")
@@ -129,5 +167,8 @@ def load_installation(path: str | Path) -> Settings:
         relay=_build(RelaySettings, {k: (str(v) if k == "open_state_value" else v)
                                      for k, v in raw.get("relay", {}).items()}, "relay"),
         registers=_build(RegisterConfig, regs, "registers"),
+        coverage=_build(CoverageSettings, raw.get("coverage", {}), "coverage"),
+        kpi=_build(KpiSettings, raw.get("kpi", {}), "kpi"),
+        reconciliation=_build(ReconciliationSettings, rec, "reconciliation"),
     )
     return validate(s)

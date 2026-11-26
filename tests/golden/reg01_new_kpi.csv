@@ -1,0 +1,4 @@
+group,local_date,meters,expected_slots,received,non_null,valid,suspect,conflict,received_equiv,read_equiv,valid_equiv,suspect_equiv,conflict_equiv,read_pct,valid_pct,day_class,in_headline
+DCU-A,2026-01-04,3,96,240,240,240,0,0,2.5,2.5,2.5,0,0,83.33333333,83.33333333,NORMAL,True
+DCU-A,2026-01-05,3,96,288,287,287,0,0,3,2.989583333,2.989583333,0,0,99.65277778,99.65277778,NORMAL,True
+DCU-A,2026-01-06,3,96,3,3,3,0,0,0.03125,0.03125,0.03125,0,0,1.041666667,1.041666667,BORDER_CONFIRMED,False
