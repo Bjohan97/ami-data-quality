@@ -212,7 +212,7 @@ def segment_registers(df: pd.DataFrame, cfg: RegisterConfig, limits: RegisterLim
 
         out.loc[pts.index, f"{r}_segment"] = pts["segment_no"].to_numpy()
         for (d, why), h in pts[pts["decision"] != "KEEP"].groupby(["decision", "reason"]):
-            set_quality(out, h.index, r, quality_of[d], why)
+            set_quality(out, h.index, r, quality_of[d], why, clear_value=(d == "EXCLUDE"))
         point_parts.append(pts.assign(register=r, row_index=pts.index)[
             ["meter_id", "register", "local_date", "value", "segment_no", "decision", "row_index",
              "is_segment_start"]])
