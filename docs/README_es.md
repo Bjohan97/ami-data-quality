@@ -177,4 +177,7 @@ agregación por DCU o subestación solo se ha probado con datos sintéticos.
 
 ---
 
-**Autor:** Brayam Martinez · **Licencia:** [MIT](../LICENSE)
+**Autor:** Brayam Martinez · **Licencia:** [MIT](../LICENSE) · Desarrollado con asistencia de IA (Claude).
+
+Proyectos relacionados: [ami-meter-health-scoring](https://github.com/Bjohan97/ami-meter-health-scoring) ·
+[ami-field-tools](https://github.com/Bjohan97/ami-field-tools)

@@ -257,8 +257,16 @@ docs/         validation rules, benchmark, Spanish technical notes
 This is an independent reimplementation, written from scratch, of tools I originally built to automate
 the processing of AMI data while working at an engineering firm in Peru. It contains no code, data,
 customer names or internal information from that work. Every dataset in the repository is synthetic.
+Developed with AI assistance (Claude), which is credited as co-author in the commits.
 
 Spanish technical notes: [docs/README_es.md](docs/README_es.md).
+
+## Related projects
+
+- [ami-meter-health-scoring](https://github.com/Bjohan97/ami-meter-health-scoring): health scores and
+  field-inspection priorities per meter. It reads the outputs of this tool directly (`ami-health from-ami-dq`).
+- [ami-field-tools](https://github.com/Bjohan97/ami-field-tools): idempotent DLMS/COSEM configuration tasks
+  (Get, check compliance, Set only where needed).
 
 ## Author
 
