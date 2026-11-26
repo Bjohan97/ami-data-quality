@@ -1,0 +1,5 @@
+key_type,key,phases,u_nom_v,i_max_a,p_contracted_kw,register_max_kwh
+group,RESIDENTIAL_1PH,1,220,60,,
+group,COMMERCIAL_3PH,3,220,100,,
+meter_id,MTR-0001,1,220,60,5,99999.999
+supply_id,S-0002,3,220,100,30,

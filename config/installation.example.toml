@@ -1,0 +1,48 @@
+# installation.example.toml — EXAMPLE configuration with FICTITIOUS values.
+# Copy to config/local/installation.local.toml (git-ignored) and adapt it to your installation.
+# Every threshold below is an illustrative default, not a universal value.
+
+[installation]
+timezone             = "America/Lima"   # IANA name, e.g. "Europe/Madrid", "Europe/Berlin"
+nominal_voltage_v    = 220              # phase-to-neutral
+nominal_frequency_hz = 60
+absolute_max_kw      = 1000             # sanity ceiling applied when physical limits are UNKNOWN
+output_utc           = false            # timestamps stay in local wall time unless set to true
+
+[defaults]
+# Physical parameters used when a meter has no entry in meter_params.csv.
+# Leave phases / i_max_a commented out to mark such meters as limits_source = UNKNOWN.
+# phases  = 1
+# i_max_a = 60
+overvoltage_factor  = 1.10
+current_hard_factor = 1.5
+contracted_margin   = 0.10
+infer_phases_from_instrumentation = false
+
+[registers]
+tolerance_kwh         = 0.001
+reset_floor_kwh       = 1.0
+max_neighbor_gap_days = 7
+heuristic_tiebreak    = false           # if true, heuristic picks are always flagged SUSPECT
+
+[coverage]
+border_share_last_min    = 0.95
+border_density_min       = 0.95
+border_prev_day_cov_min  = 0.90
+border_suspected_cov_max = 0.90
+fleet_low_coverage_max   = 0.50
+
+[reconciliation]
+rel_tol           = 0.02
+abs_tol_kwh       = 0.05
+separation_factor = 2.0
+
+[relay]
+open_voltage_code_v = 1000              # value some meters report instead of a voltage when the relay is open
+open_current_tol_a  = 0.1
+
+[kpi]
+interval_profile_variable        = "kwh_import"
+register_profile_variable        = "kwh_total"
+instrumentation_profile_variable = "current_l1"
+legacy_series_prefix             = ""   # only used in legacy mode; empty = no filter
